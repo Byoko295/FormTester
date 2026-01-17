@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Form - FormTester</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📬 Contact Form</h1>
+            <p>Fill out the form below to send us a message</p>
+        </div>
+
+        <div id="successMessage" class="success-message" style="display: none;">
+            <h3>✅ Success!</h3>
+            <p>Your message has been submitted successfully.</p>
+            <p><strong>Submission ID:</strong> <span id="submissionId"></span></p>
+            <p><strong>Time:</strong> <span id="submissionTime"></span></p>
+        </div>
+
+        <div id="errorMessage" class="error-message" style="display: none;">
+            <h3>❌ Error</h3>
+            <p id="errorText"></p>
+        </div>
+
+        <form id="contactForm">
+            <div class="form-group">
+                <label for="name">Name *</label>
+                <input type="text" id="name" name="name" required placeholder="Enter your name">
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required placeholder="Enter your email">
+            </div>
+
+            <div class="form-group">
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" name="subject" placeholder="Enter subject (optional)">
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message *</label>
+                <textarea id="message" name="message" rows="6" required placeholder="Enter your message"></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">Send Message</button>
+        </form>
+
+        <div class="footer">
+            <p>* Required fields</p>
+            <a href="/admin.html" class="admin-link">📊 View Admin Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('contactForm');
+        const successMessage = document.getElementById('successMessage');
+        const errorMessage = document.getElementById('errorMessage');
+        const errorText = document.getElementById('errorText');
+        const submissionId = document.getElementById('submissionId');
+        const submissionTime = document.getElementById('submissionTime');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Hide previous messages
+            successMessage.style.display = 'none';
+            errorMessage.style.display = 'none';
+
+            // Get form data
+            const formData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                subject: document.getElementById('subject').value,
+                message: document.getElementById('message').value
+            };
+
+            try {
+                // Submit form
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Show success message
+                    submissionId.textContent = result.submissionId;
+                    submissionTime.textContent = new Date().toLocaleString();
+                    successMessage.style.display = 'block';
+                    
+                    // Reset form
+                    form.reset();
+
+                    // Scroll to success message
+                    successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    // Show error message
+                    errorText.textContent = result.error || 'An error occurred';
+                    errorMessage.style.display = 'block';
+                    errorMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            } catch (error) {
+                // Show error message
+                errorText.textContent = 'Failed to submit form. Please try again.';
+                errorMessage.style.display = 'block';
+                errorMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                console.error('Error:', error);
+            }
+        });
+    </script>
+</body>
+</html>
